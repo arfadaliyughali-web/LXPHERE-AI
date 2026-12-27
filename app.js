@@ -97,6 +97,7 @@ async function connectNexusBackend(){
   $("#newsGrid").innerHTML=dynamicStories.length?dynamicStories.map((s,i)=>'<article class="news-card"><div class="news-art green"><span>✳</span><small>NX / '+String(i+1).padStart(2,"0")+'</small><b>'+s.category+'</b></div><div class="news-copy"><small>'+s.tag+' · NEXUS DESK</small><h3>'+s.title+'</h3><p>'+s.summary+'</p></div></article>').join(""):'<p class="empty-results">No published NEXUS stories yet. Check back soon.</p>';
   players.splice(0,players.length,...playerData.data.map(p=>({name:p.name,role:(p.position||"PLAYER").toUpperCase(),country:(p.nationality||"").toUpperCase(),number:p.shirt_number||"",initials:p.name.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase(),color:"green"})));
   renderPlayers();
+  $("#transferList").innerHTML='<p class="empty-results">Transfer updates will appear here when verified stories are published by the NEXUS editorial team.</p>';
   if(notice)notice.textContent=health.live_data?"CONNECTED · Live data feed active.":"CONNECTED TO NEXUS API · Scores, clubs and news shown here are administrator-published, not independently verified live results.";
  }catch(error){
   matches.splice(0,matches.length);renderMatches();
