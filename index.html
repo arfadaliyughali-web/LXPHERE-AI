@@ -27,7 +27,7 @@
       <div class="sidebar-bottom"><span class="status-dot"></span> Prototype mode <small>v0.1.0</small></div>
     </aside>
     <main class="main">
-      <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button><div class="crumb">LXPHERE <span>/</span> <b id="crumbName">Intelligence</b></div><div class="top-right"><span class="prototype-pill"><i></i> DEMO ENVIRONMENT</span><div class="avatar">LX</div></div></header>
+      <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button><div class="crumb">LXPHERE <span>/</span> <b id="crumbName">Intelligence</b></div><div class="top-right"><span class="prototype-pill" id="modePill"><i></i> AI ENGINE</span><button class="auth-button" id="authButton">Sign in</button></div></header>
       <section class="view active" id="chatView">
         <div class="hero">
           <div class="eyebrow"><span></span> YOUR INTELLIGENCE WORKSPACE</div>
@@ -49,6 +49,6 @@
       <footer>© <span id="year"></span> LXPHERE TECHNOLOGY <span>•</span> BUILDING TECHNOLOGY. CONNECTING POSSIBILITIES.</footer>
     </main>
   </div>
-  <script src="app.js"></script>
+  <div class="auth-overlay" id="authOverlay" aria-hidden="true"><div class="auth-card"><button class="auth-close" id="authClose" aria-label="Close">×</button><div class="brand-mark auth-mark">LX</div><div class="eyebrow">LXPHERE ACCOUNT</div><h2 id="authTitle">Welcome back</h2><p id="authDescription">Sign in to use the live NEXUS AI engine.</p><form id="authForm"><label>Email address<input id="authEmail" type="email" autocomplete="email" required maxlength="254"></label><label>Password<input id="authPassword" type="password" autocomplete="current-password" required minlength="8"></label><button type="submit" id="authSubmit">Sign in</button></form><button class="auth-switch" id="authSwitch">Create a new account</button><div class="auth-feedback" id="authFeedback" role="status"></div></div></div>\n  <script type="module" src="app.js"></script>
 </body>
 </html>
