@@ -43,27 +43,19 @@ async function answerLocally(prompt, history) {
   const transcript = history.slice(-6).map(m =>
     (m.role === "user" ? "User: " : "NEXUS: ") + m.content
   ).join("\n");
-  const messages = [
-    { role: "system", content: "You are NEXUS, the helpful AI assistant built by LXPHERE Technology. Be accurate, clear, friendly and concise. If unsure, say so. Do not claim to access the internet or private files." },
-    ...(transcript ? [{ role: "user", content: "Previous conversation:\n" + transcript }] : []),
-    { role: "user", content: prompt }
-  ];
-  const result = await model(messages, {
+  const input = "You are NEXUS, the helpful AI assistant built by LXPHERE Technology. Be accurate, clear, friendly and concise. If unsure, say so. Do not claim to access the internet or private files.\n\n"
+    + (transcript ? "Previous conversation:\n" + transcript + "\n\n" : "")
+    + "User: " + prompt + "\nNEXUS:";
+  const result = await model(input, {
     max_new_tokens: 220,
     temperature: 0.7,
     do_sample: true,
-    repetition_penalty: 1.08
+    repetition_penalty: 1.08,
+    return_full_text: false
   });
-  const generated = result?.[0]?.generated_text;
-  let answer = "";
-  if (Array.isArray(generated)) {
-    const last = generated.filter(m => m.role === "assistant").at(-1);
-    answer = last?.content || "";
-  } else if (typeof generated === "string") {
-    answer = generated.split("assistant").pop().trim();
-  }
+  const answer = result?.[0]?.generated_text?.trim();
   if (!answer) throw new Error("The local model returned an empty answer. Please try a shorter message.");
-  return answer.trim();
+  return answer;
 }
 
 const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];const store={get(k,f=[]){try{return JSON.parse(localStorage.getItem('nexus_'+k))??f}catch{return f}},set(k,v){localStorage.setItem('nexus_'+k,JSON.stringify(v))}};let tasks=store.get('tasks'),memories=store.get('memories');
