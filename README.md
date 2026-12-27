@@ -1,37 +1,44 @@
 # LXPHERE NEXUS AI
 
-**A private, on-device AI experiment by LXPHERE Technology.**
+**A private, on-device AI assistant experiment by LXPHERE Technology.**
 
-NEXUS runs a small open-weight language model directly in the user's browser. It does not call OpenAI, Anthropic, Google Gemini, or another company's inference API. Model files are downloaded from the public Hugging Face model repository through the browser and cached by the browser; generation runs locally using Transformers.js.
+NEXUS uses the open-weight **Qwen2.5-0.5B-Instruct** language model, packaged for browser inference by the ONNX Community. The model generates answers on the user's own device through Transformers.js. NEXUS does not call OpenAI, Gemini, Anthropic, or another company's hosted AI inference API.
 
-## Run it
+## How it works
 
-Enable GitHub Pages for this repository (main branch, root folder), then open the published site in a modern browser.
+- Transformers.js 3 loads the Qwen2.5 0.5B instruction model in the browser.
+- Uses 4-bit quantized weights to reduce model size and memory use.
+- Attempts WebGPU acceleration when the browser exposes WebGPU, then falls back to CPU/WASM.
+- Model files are downloaded from Hugging Face model hosting and browser-cached. This is model distribution, not a hosted inference API.
+- Prompts and generated answers are passed to the model locally in the browser.
 
-On first use, the browser downloads the quantized **SmolLM2-360M-Instruct** model. This is a substantial download (hundreds of MB depending on the quantization files). Keep the tab open and use a stable connection. Later visits may reuse the browser cache.
+## First launch
 
-## Privacy and limitations
+Open the GitHub Pages website in a modern browser and send a message. The first launch downloads model files and may take time and several hundred megabytes of data. Keep the tab open. Later launches may reuse the browser cache.
 
-- Prompts and generated responses are processed in the browser on the user's device.
-- No company AI inference API key is required.
-- The model files are fetched from Hugging Face's public model hosting; this is model distribution, not an inference API.
-- Browser chat history, tasks and notes remain in localStorage on that device.
-- The small model is not comparable to large cloud AI systems. It can make mistakes, struggle with complex reasoning, and may be slow or fail on low-memory phones.
-- First-time model download needs internet access. After the files are cached, inference can run offline if the browser retains the files.
-- This is an early local-inference release, not a trained LXPHERE foundation model.
+## Important limitations
+
+- This is a small 0.5B-parameter model, not a frontier-scale AI. It can make mistakes and is weaker at complex reasoning, long documents and specialist tasks.
+- CPU inference may be slow, especially on older phones. WebGPU support depends on the browser, operating system and graphics hardware.
+- The model may fail to load on devices with insufficient free memory or storage. Close other tabs/apps and retry if that happens.
+- Initial download requires internet access. Offline use depends on the browser retaining all model and runtime files in its cache.
+- Chat history, tasks and notes are stored in browser localStorage and do not sync across devices.
+- This is not yet a model trained from scratch by LXPHERE. It is an open-weight model integrated into the LXPHERE NEXUS application.
 
 ## Stack
 
 - HTML, CSS and JavaScript
-- Transformers.js
-- SmolLM2-360M-Instruct (quantized)
-- Browser Cache API / localStorage
+- Transformers.js 3
+- Qwen2.5-0.5B-Instruct (ONNX, 4-bit)
+- WebGPU where available; CPU/WASM fallback
+- Browser cache and localStorage
 
-## Roadmap
+## Future development
 
-1. Test performance on low-memory Android devices and add a model-size selector.
-2. Improve offline caching and download progress.
-3. Add local document context and safer prompt handling.
-4. Explore training or fine-tuning an LXPHERE-owned model when suitable data and compute resources are available.
+1. Benchmark performance on supported Android and desktop devices.
+2. Add explicit model download controls and better progress reporting.
+3. Add local document reading and retrieval.
+4. Build an LXPHERE-owned training dataset and evaluate fine-tuning options.
+5. Explore larger local models only where device hardware can support them.
 
 **Built by LXPHERE Technology.**
