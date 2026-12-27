@@ -1,5 +1,6 @@
 // LXPHERE NEXUS — private, on-device AI. No company inference API.
 let localModel = null;
+let chatHistory = [];
 let modelLoading = null;
 let modelReady = false;
 const authButton = document.querySelector("#authButton");
