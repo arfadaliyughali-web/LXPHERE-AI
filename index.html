@@ -1,55 +1,32 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#080d1c">
-  <meta name="description" content="LXPHERE NEXUS AI — an intelligent workspace for thinking, planning and creating.">
-  <title>LXPHERE NEXUS AI</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07110e"><meta name="description" content="NEXUS Football by LXPHERE — your home for football scores, fixtures, leagues, clubs, players, news and analysis.">
+<title>NEXUS Football — The Game, Connected</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" aria-label="LXPHERE NEXUS home"><span class="brand-mark">LX</span><span><b>LXPHERE</b><small>NEXUS AI</small></span></a>
-      <button class="new-chat" id="newChat"><span>＋</span> New conversation</button>
-      <div class="conversation-panel"><div class="side-label">RECENT CONVERSATIONS</div><div id="conversationHistory" class="conversation-history"><div class="history-empty">Your chats will appear here.</div></div></div>
-      <div class="side-label">WORKSPACE</div>
-      <button class="side-link active" data-view="chat"><span>◈</span> Intelligence</button>
-      <button class="side-link" data-view="tasks"><span>▤</span> Task planner <i id="taskCount">0</i></button>
-      <button class="side-link" data-view="memory"><span>⌘</span> My memory</button>
-      <div class="side-label capabilities-label">CAPABILITIES</div>
-      <div class="capability"><span class="cap-icon purple">✳</span><span>Reasoning<small>Think through problems</small></span></div>
-      <div class="capability"><span class="cap-icon blue">⌘</span><span>Creation<small>Ideas, writing & code</small></span></div>
-      <div class="capability"><span class="cap-icon green">◎</span><span>Execution<small>Plan work with you</small></span></div>
-      <div class="sidebar-bottom"><span class="status-dot"></span> Secure workspace <small>v1.0.0</small></div>
-    </aside>
-    <main class="main">
-      <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button><div class="crumb">LXPHERE <span>/</span> <b id="crumbName">Intelligence</b></div><div class="top-right"><span class="prototype-pill live" id="modePill"><i></i> ON-DEVICE AI</span></div></header>
-      <section class="view active" id="chatView">
-        <div class="hero">
-          <div class="eyebrow"><span></span> YOUR INTELLIGENCE WORKSPACE</div>
-          <h1>Think beyond.<br><em>Build what’s next.</em></h1>
-          <p>One workspace to explore ideas, solve problems and turn ambitious goals into clear action.</p>
-          <div class="model-chip"><span class="spark">✳</span> NEXUS QWEN2.5 CORE <span class="chip-divider"></span> Private on-device AI</div>
-        </div>
-        <div class="chat-wrap">
-          <div class="messages" id="messages" aria-live="polite">
-            <div class="assistant-message"><div class="message-avatar">✳</div><div><div class="message-name">NEXUS <span>• READY</span></div><div class="bubble">Welcome to LXPHERE NEXUS. NEXUS is preparing its local language model. The model runs on your device after its first download. Your prompts stay on this device.</div></div></div>
-          </div>
-          <div class="suggestions" id="suggestions"><button data-prompt="Help me plan a new technology startup">↗ Plan a startup</button><button data-prompt="Explain artificial intelligence in simple words">✧ Explain a big idea</button><button data-prompt="Create a 7-day learning plan for coding">▤ Build a learning plan</button></div>
-          <form class="composer" id="chatForm"><textarea id="prompt" rows="1" placeholder="Ask NEXUS anything..." aria-label="Message NEXUS"></textarea><div class="composer-bottom"><span>↵ Enter to send · Shift + Enter for new line</span><button class="send-button" type="submit" aria-label="Send message">↑</button></div></form>
-          <div class="fine-print"><span id="modelStatus">Qwen2.5 · first-use model download · local inference</span> · NEXUS can make mistakes. Review important information before acting.</div>
-        </div>
-      </section>
-      <section class="view page-view" id="tasksView"><div class="page-heading"><div class="eyebrow">TURN IDEAS INTO ACTION</div><h2>Task planner</h2><p>Capture the next steps. Your tasks stay in this browser.</p></div><form class="task-form" id="taskForm"><input id="taskInput" maxlength="120" placeholder="Add a task you want to complete..." required><button type="submit">＋ Add task</button></form><div class="task-list" id="taskList"></div></section>
-      <section class="view page-view" id="memoryView"><div class="page-heading"><div class="eyebrow">YOUR CONTEXT, YOUR CONTROL</div><h2>My memory</h2><p>Save useful notes for this browser session. You can remove any note at any time.</p></div><form class="task-form" id="memoryForm"><input id="memoryInput" maxlength="240" placeholder="Add a note to your local memory..." required><button type="submit">＋ Save note</button></form><div class="privacy-note">🔒 These demo notes are stored only in this browser using localStorage. They are not sent to a server or used by a real AI model.</div><div class="memory-list" id="memoryList"></div></section>
-      <footer>© <span id="year"></span> LXPHERE TECHNOLOGY <span>•</span> BUILDING TECHNOLOGY. CONNECTING POSSIBILITIES.</footer>
-    </main>
-  </div>
-  <div class="auth-overlay" id="authOverlay" aria-hidden="true" hidden><div class="auth-card"><button class="auth-close" id="authClose" aria-label="Close">×</button><div class="brand-mark auth-mark">LX</div><div class="eyebrow">LXPHERE ACCOUNT</div><h2 id="authTitle">Welcome back</h2><p id="authDescription">Sign in to use the live NEXUS AI engine.</p><form id="authForm"><label>Email address<input id="authEmail" type="email" autocomplete="email" required maxlength="254"></label><label>Password<input id="authPassword" type="password" autocomplete="current-password" required minlength="8"></label><button type="submit" id="authSubmit">Sign in</button></form><button class="auth-switch" id="authSwitch">Create a new account</button><div class="auth-feedback" id="authFeedback" role="status"></div></div></div>\n  <script type="module" src="app.js"></script>
-</body>
-</html>
+<div class="ticker"><div class="ticker-inner"><span class="ticker-live">● MATCH CENTRE</span><span>THE WORLD'S GAME. ONE DESTINATION.</span><span class="ticker-right">POWERED BY <b>LXPHERE</b></span></div></div>
+<header class="header"><a class="brand" href="#home" aria-label="NEXUS Football home"><span class="brand-ball">N<span>●</span></span><span class="brand-copy">NEXUS <b>FOOTBALL</b><small>BY LXPHERE</small></span></a>
+<nav class="main-nav" id="mainNav"><a class="nav-link active" href="#home" data-page="home">Home</a><a class="nav-link" href="#scores" data-page="scores">Scores</a><a class="nav-link" href="#fixtures" data-page="fixtures">Fixtures</a><a class="nav-link" href="#leagues" data-page="leagues">Leagues</a><a class="nav-link" href="#news" data-page="news">News</a><a class="nav-link" href="#transfers" data-page="transfers">Transfers</a></nav>
+<div class="header-actions"><button class="icon-btn" id="searchOpen" aria-label="Search">⌕</button><button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button><button class="admin-btn" id="adminOpen">ADMIN ↗</button></div></header>
+<div class="search-panel" id="searchPanel"><input id="searchInput" placeholder="Search teams, players, leagues or news..." autocomplete="off"><button id="searchClose">✕</button><div id="searchResults"></div></div>
+<main>
+<section class="hero" id="home"><div class="hero-bg"></div><div class="hero-content"><div class="eyebrow"><i></i> FOOTBALL NEVER STOPS</div><h1>THE GAME.<br><em>CONNECTED.</em></h1><p>Every league. Every club. Every moment. Your complete football universe starts here.</p><div class="hero-actions"><a class="primary-btn" href="#scores">EXPLORE MATCH CENTRE <span>↗</span></a><a class="text-btn" href="#leagues">DISCOVER LEAGUES ↓</a></div><div class="hero-proof"><span>◉ GLOBAL COVERAGE</span><span>✳ MATCH INTELLIGENCE</span><span>⌁ THE FAN'S HUB</span></div></div><div class="hero-stamp"><b>90’</b><span>IT'S MORE<br>THAN A GAME</span></div></section>
+<section class="quickbar"><div><small>YOUR FOOTBALL HOME</small><b>ONE GAME. ALL THE STORIES.</b></div><div class="quick-links"><a href="#scores">Live centre <span>↗</span></a><a href="#standings">Tables <span>↗</span></a><a href="#players">Player hub <span>↗</span></a><a href="#transfers">Transfer desk <span>↗</span></a></div></section>
+<section class="section" id="scores"><div class="section-head"><div><div class="eyebrow">THE ACTION</div><h2>MATCH <em>CENTRE</em></h2><p>Scores, schedules and matchday information in one place.</p></div><a class="view-all" href="#fixtures">FULL FIXTURES <span>↗</span></a></div><div class="match-toolbar"><div class="date-label"><span>▦</span> <b id="todayLabel">TODAY'S MATCHES</b></div><div class="filter-tabs" id="matchFilters"><button class="selected" data-filter="all">ALL</button><button data-filter="live">LIVE</button><button data-filter="upcoming">UPCOMING</button><button data-filter="finished">RESULTS</button></div></div><div class="data-notice" id="dataNotice">DEMO MODE · Match cards are sample interface data, not verified live scores. Connect a football data provider in Admin to publish real match data.</div><div class="match-grid" id="matchGrid"></div></section>
+<section class="section dark-section" id="leagues"><div class="section-head"><div><div class="eyebrow">FOLLOW YOUR COMPETITION</div><h2>THE BIG <em>LEAGUES</em></h2><p>Explore the competitions that shape the football calendar.</p></div><span class="section-index">01 / COMPETITIONS</span></div><div class="league-grid" id="leagueGrid"></div></section>
+<section class="section" id="standings"><div class="section-head"><div><div class="eyebrow">THE RACE FOR GLORY</div><h2>LEAGUE <em>TABLES</em></h2><p>Track the battle for every point, place and position.</p></div><span class="section-index">02 / STANDINGS</span></div><div class="table-card"><div class="table-title"><div><b>PREMIER LEAGUE</b><small>Sample table · replace with verified season data</small></div><select id="tableLeague" aria-label="Choose league"><option>Premier League</option><option>La Liga</option><option>Serie A</option><option>Bundesliga</option><option>Ligue 1</option></select></div><div class="table-scroll"><table><thead><tr><th>#</th><th>CLUB</th><th>PL</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr></thead><tbody id="tableBody"></tbody></table></div><div class="table-foot">Illustrative data for layout preview. Official standings require a connected data provider.</div></div></section>
+<section class="section feature-section" id="news"><div class="section-head"><div><div class="eyebrow">BEYOND THE TOUCHLINE</div><h2>THE LATEST <em>STORIES</em></h2><p>News, opinions, features and the conversations shaping the game.</p></div><a class="view-all" href="#newsGrid">ALL STORIES ↗</a></div><div class="news-grid" id="newsGrid"></div></section>
+<section class="section dark-section" id="transfers"><div class="section-head"><div><div class="eyebrow">THE TRANSFER DESK</div><h2>DEALS & <em>RUMOURS</em></h2><p>Follow the moves, negotiations and names making headlines.</p></div><span class="section-index">03 / TRANSFERS</span></div><div class="transfer-list" id="transferList"></div><div class="data-notice">Transfer entries shown here are editorial examples. Confirmed deals and rumours must be verified before publication.</div></section>
+<section class="section player-section" id="players"><div class="section-head"><div><div class="eyebrow">THE PEOPLE WHO MAKE IT</div><h2>PLAYER <em>UNIVERSE</em></h2><p>Discover player profiles, careers, positions and performance.</p></div><span class="section-index">04 / PLAYERS</span></div><div class="player-grid" id="playerGrid"></div></section>
+<section class="section world-section" id="world"><div class="world-copy"><div class="eyebrow">FROM EVERY CORNER</div><h2>ONE WORLD.<br><em>ONE GAME.</em></h2><p>From the World Cup and AFCON to women's football, youth tournaments and grassroots stories — every part of the game belongs here.</p><a class="primary-btn" href="#news">EXPLORE WORLD FOOTBALL ↗</a></div><div class="world-tags"><span>FIFA WORLD CUP</span><span>AFCON</span><span>WOMEN'S FOOTBALL</span><span>UEFA CHAMPIONS LEAGUE</span><span>INTERNATIONAL</span><span>YOUTH FOOTBALL</span><span>GRASSROOTS</span><span>FUTSAL</span></div></section>
+<section class="newsletter"><div><div class="eyebrow">THE NEXUS TOUCHLINE</div><h2>DON'T MISS <em>A MOMENT.</em></h2><p>Get the biggest football stories in one place.</p></div><form id="newsletterForm"><input type="email" placeholder="Your email address" required><button>JOIN THE LIST ↗</button><small id="newsletterMsg">Demo signup only — no email is collected or sent yet.</small></form></section>
+</main>
+<footer class="footer"><a class="brand" href="#home"><span class="brand-ball">N<span>●</span></span><span class="brand-copy">NEXUS <b>FOOTBALL</b><small>BY LXPHERE</small></span></a><p>THE GAME. CONNECTED.</p><div class="footer-links"><a href="#home">HOME</a><a href="#scores">MATCH CENTRE</a><a href="#leagues">LEAGUES</a><a href="#news">NEWS</a><a href="#admin">ADMIN</a></div><small>© <span id="year"></span> LXPHERE TECHNOLOGY. BUILT FOR THE LOVE OF FOOTBALL.</small></footer>
+<div class="modal-backdrop" id="adminModal" hidden><section class="admin-modal"><button class="modal-close" id="adminClose">×</button><div class="eyebrow">SITE CONTROL ROOM</div><h2>ADMIN <em>DESK</em></h2><p class="admin-warning">This is a local preview dashboard. It is not secure authentication and changes are saved only in this browser.</p><div class="admin-tabs"><button class="selected" data-admin-tab="content">CONTENT</button><button data-admin-tab="provider">DATA PROVIDER</button></div><div id="adminContent" class="admin-pane"><label>Headline<input id="adminHeadline" placeholder="Write a football headline"></label><label>Story summary<textarea id="adminSummary" rows="3" placeholder="Write a short summary"></textarea></label><button class="primary-btn" id="publishStory">PUBLISH STORY ↗</button><div id="adminFeedback" class="admin-feedback"></div></div><div id="adminProvider" class="admin-pane" hidden><p>Connect a licensed football data service in a future secure backend. Never paste a private API key into this public website.</p><label>Provider status<select id="providerStatus"><option value="demo">Demo data only</option><option value="configured">Backend configured</option></select></label><p class="admin-warning">Recommended integration: API-Football or football-data.org through an LXPHERE-owned server-side proxy. API keys must stay on the server, not in app.js.</p><button class="primary-btn" id="saveProvider">SAVE PREVIEW SETTING</button><div id="providerFeedback" class="admin-feedback"></div></div></section></div>
+<script src="app.js"></script>
+</body></html>
