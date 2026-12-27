@@ -17,46 +17,79 @@ async function loadLocalModel() {
   if (modelLoading) return modelLoading;
   modelLoading = (async () => {
     const status = document.querySelector("#modelStatus");
-    if (status) status.textContent = "Downloading NEXUS model…";
-    const { pipeline, env } = await import("https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2");
+    const setStatus = message => { if (status) status.textContent = message; };
+    setStatus("Preparing Qwen2.5 · first download may be large…");
+    const { pipeline, env } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2");
     env.allowLocalModels = false;
     env.useBrowserCache = true;
-    const generator = await pipeline(
-      "text-generation",
-      "Xenova/SmolLM2-360M-Instruct",
-      { quantized: true }
-    );
+    const modelId = "onnx-community/Qwen2.5-0.5B-Instruct";
+    const progress_callback = info => {
+      if (!info) return;
+      if (info.status === "initiate") setStatus("Downloading " + (info.file || "AI model") + "…");
+      else if (info.status === "progress" && Number.isFinite(info.progress)) setStatus("Downloading AI model · " + Math.round(info.progress) + "%");
+      else if (info.status === "done") setStatus("Model files cached · preparing AI…");
+      else if (info.status === "ready") setStatus("AI engine ready · running on this device");
+    };
+    let generator;
+    if (navigator.gpu) {
+      try {
+        setStatus("Checking device GPU…");
+        generator = await pipeline("text-generation", modelId, {
+          dtype: "q4",
+          device: "webgpu",
+          progress_callback
+        });
+      } catch (gpuError) {
+        console.warn("NEXUS WebGPU unavailable; trying CPU:", gpuError);
+        setStatus("GPU unavailable · switching to CPU mode…");
+      }
+    }
+    if (!generator) {
+      generator = await pipeline("text-generation", modelId, {
+        dtype: "q4",
+        progress_callback
+      });
+    }
     localModel = generator;
     modelReady = true;
-    if (status) status.textContent = "Model ready · runs locally";
-    if (modePill) modePill.innerHTML = "<i></i> LOCAL MODEL READY";
+    setStatus("Qwen2.5 ready · private on-device inference");
+    if (modePill) modePill.innerHTML = "<i></i> LOCAL QWEN AI READY";
     return generator;
   })().catch(error => {
     modelLoading = null;
-    if (modePill) modePill.innerHTML = "<i></i> MODEL DOWNLOAD FAILED";
-    throw new Error("NEXUS could not load its on-device model. Check your internet connection and device memory, then try again. " + (error.message || ""));
+    if (modePill) modePill.innerHTML = "<i></i> MODEL LOAD ERROR";
+    const status = document.querySelector("#modelStatus");
+    if (status) status.textContent = "Could not load model · tap send to retry";
+    throw new Error("NEXUS could not start its local AI model. Check your internet connection, free storage and device memory, then retry. " + (error.message || ""));
   });
   return modelLoading;
 }
 
 async function answerLocally(prompt, history) {
   const model = await loadLocalModel();
-  const transcript = history.slice(-6).map(m =>
-    (m.role === "user" ? "User: " : "NEXUS: ") + m.content
-  ).join("\n");
-  const input = "You are NEXUS, the helpful AI assistant built by LXPHERE Technology. Be accurate, clear, friendly and concise. If unsure, say so. Do not claim to access the internet or private files.\n\n"
-    + (transcript ? "Previous conversation:\n" + transcript + "\n\n" : "")
-    + "User: " + prompt + "\nNEXUS:";
-  const result = await model(input, {
-    max_new_tokens: 220,
-    temperature: 0.7,
+  const messages = [
+    {
+      role: "system",
+      content: "You are NEXUS, the AI assistant created by LXPHERE Technology. Give useful, accurate and well-structured answers. Explain difficult topics step by step. Use simple English when appropriate. You can communicate in English, Hausa, Arabic, French, Igbo and Yoruba. Do not invent facts, claim internet access, or claim to have performed actions you have not performed. If uncertain, say so."
+    },
+    ...history.slice(-8).map(message => ({
+      role: message.role,
+      content: String(message.content).slice(0, 3000)
+    })),
+    { role: "user", content: prompt.slice(0, 4000) }
+  ];
+  const result = await model(messages, {
+    max_new_tokens: 320,
+    temperature: 0.65,
     do_sample: true,
-    repetition_penalty: 1.08,
-    return_full_text: false
+    repetition_penalty: 1.08
   });
-  const answer = result?.[0]?.generated_text?.trim();
-  if (!answer) throw new Error("The local model returned an empty answer. Please try a shorter message.");
-  return answer;
+  const generated = result?.[0]?.generated_text;
+  const answer = Array.isArray(generated)
+    ? generated.filter(message => message.role === "assistant").at(-1)?.content
+    : typeof generated === "string" ? generated.trim() : "";
+  if (!answer) throw new Error("The local model returned an empty answer. Try a shorter message.");
+  return answer.trim();
 }
 
 const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];const store={get(k,f=[]){try{return JSON.parse(localStorage.getItem('nexus_'+k))??f}catch{return f}},set(k,v){localStorage.setItem('nexus_'+k,JSON.stringify(v))}};let tasks=store.get('tasks'),memories=store.get('memories');
