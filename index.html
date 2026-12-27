@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080d1c">
+  <meta name="description" content="LXPHERE NEXUS AI — an intelligent workspace for thinking, planning and creating.">
+  <title>LXPHERE NEXUS AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="LXPHERE NEXUS home"><span class="brand-mark">LX</span><span><b>LXPHERE</b><small>NEXUS AI</small></span></a>
+      <button class="new-chat" id="newChat"><span>＋</span> New conversation</button>
+      <div class="side-label">WORKSPACE</div>
+      <button class="side-link active" data-view="chat"><span>◈</span> Intelligence</button>
+      <button class="side-link" data-view="tasks"><span>▤</span> Task planner <i id="taskCount">0</i></button>
+      <button class="side-link" data-view="memory"><span>⌘</span> My memory</button>
+      <div class="side-label capabilities-label">CAPABILITIES</div>
+      <div class="capability"><span class="cap-icon purple">✳</span><span>Reasoning<small>Think through problems</small></span></div>
+      <div class="capability"><span class="cap-icon blue">⌘</span><span>Creation<small>Ideas, writing & code</small></span></div>
+      <div class="capability"><span class="cap-icon green">◎</span><span>Execution<small>Plan work with you</small></span></div>
+      <div class="sidebar-bottom"><span class="status-dot"></span> Prototype mode <small>v0.1.0</small></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button><div class="crumb">LXPHERE <span>/</span> <b id="crumbName">Intelligence</b></div><div class="top-right"><span class="prototype-pill"><i></i> DEMO ENVIRONMENT</span><div class="avatar">LX</div></div></header>
+      <section class="view active" id="chatView">
+        <div class="hero">
+          <div class="eyebrow"><span></span> YOUR INTELLIGENCE WORKSPACE</div>
+          <h1>Think beyond.<br><em>Build what’s next.</em></h1>
+          <p>One workspace to explore ideas, solve problems and turn ambitious goals into clear action.</p>
+          <div class="model-chip"><span class="spark">✳</span> NEXUS CORE <span class="chip-divider"></span> Local prototype</div>
+        </div>
+        <div class="chat-wrap">
+          <div class="messages" id="messages" aria-live="polite">
+            <div class="assistant-message"><div class="message-avatar">✳</div><div><div class="message-name">NEXUS <span>• READY</span></div><div class="bubble">Welcome to LXPHERE NEXUS. I’m your workspace prototype. Tell me what you want to understand, plan or create — and we’ll break it into useful next steps.<br><br><small>Note: this demo runs locally in your browser. It is not yet connected to a live AI model.</small></div></div></div>
+          </div>
+          <div class="suggestions" id="suggestions"><button data-prompt="Help me plan a new technology startup">↗ Plan a startup</button><button data-prompt="Explain artificial intelligence in simple words">✧ Explain a big idea</button><button data-prompt="Create a 7-day learning plan for coding">▤ Build a learning plan</button></div>
+          <form class="composer" id="chatForm"><textarea id="prompt" rows="1" placeholder="Ask NEXUS anything..." aria-label="Message NEXUS"></textarea><div class="composer-bottom"><span>↵ Enter to send · Shift + Enter for new line</span><button class="send-button" type="submit" aria-label="Send message">↑</button></div></form>
+          <div class="fine-print">NEXUS can make mistakes. Review important information before acting.</div>
+        </div>
+      </section>
+      <section class="view page-view" id="tasksView"><div class="page-heading"><div class="eyebrow">TURN IDEAS INTO ACTION</div><h2>Task planner</h2><p>Capture the next steps. Your tasks stay in this browser.</p></div><form class="task-form" id="taskForm"><input id="taskInput" maxlength="120" placeholder="Add a task you want to complete..." required><button type="submit">＋ Add task</button></form><div class="task-list" id="taskList"></div></section>
+      <section class="view page-view" id="memoryView"><div class="page-heading"><div class="eyebrow">YOUR CONTEXT, YOUR CONTROL</div><h2>My memory</h2><p>Save useful notes for this browser session. You can remove any note at any time.</p></div><form class="task-form" id="memoryForm"><input id="memoryInput" maxlength="240" placeholder="Add a note to your local memory..." required><button type="submit">＋ Save note</button></form><div class="privacy-note">🔒 These demo notes are stored only in this browser using localStorage. They are not sent to a server or used by a real AI model.</div><div class="memory-list" id="memoryList"></div></section>
+      <footer>© <span id="year"></span> LXPHERE TECHNOLOGY <span>•</span> BUILDING TECHNOLOGY. CONNECTING POSSIBILITIES.</footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
