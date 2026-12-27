@@ -22,7 +22,7 @@ Open the GitHub Pages website in a modern browser and send a message. The first 
 - CPU inference may be slow, especially on older phones. WebGPU support depends on the browser, operating system and graphics hardware.
 - The model may fail to load on devices with insufficient free memory or storage. Close other tabs/apps and retry if that happens.
 - Initial download requires internet access. Offline use depends on the browser retaining all model and runtime files in its cache.
-- Chat history, tasks and notes are stored in browser localStorage and do not sync across devices.
+- Chat history, tasks and notes are stored in browser localStorage and do not sync across devices.\n- NEXUS can retrieve relevant saved notes and open tasks from this local browser storage and include them as context in its model prompt. This is retrieval from user notes, not model training or permanent model memory.
 - This is not yet a model trained from scratch by LXPHERE. It is an open-weight model integrated into the LXPHERE NEXUS application.
 
 ## Stack
