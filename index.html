@@ -16,6 +16,7 @@
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#" aria-label="LXPHERE NEXUS home"><span class="brand-mark">LX</span><span><b>LXPHERE</b><small>NEXUS AI</small></span></a>
       <button class="new-chat" id="newChat"><span>＋</span> New conversation</button>
+      <div class="conversation-panel"><div class="side-label">RECENT CONVERSATIONS</div><div id="conversationHistory" class="conversation-history"><div class="history-empty">Your chats will appear here.</div></div></div>
       <div class="side-label">WORKSPACE</div>
       <button class="side-link active" data-view="chat"><span>◈</span> Intelligence</button>
       <button class="side-link" data-view="tasks"><span>▤</span> Task planner <i id="taskCount">0</i></button>
@@ -24,7 +25,7 @@
       <div class="capability"><span class="cap-icon purple">✳</span><span>Reasoning<small>Think through problems</small></span></div>
       <div class="capability"><span class="cap-icon blue">⌘</span><span>Creation<small>Ideas, writing & code</small></span></div>
       <div class="capability"><span class="cap-icon green">◎</span><span>Execution<small>Plan work with you</small></span></div>
-      <div class="sidebar-bottom"><span class="status-dot"></span> Prototype mode <small>v0.1.0</small></div>
+      <div class="sidebar-bottom"><span class="status-dot"></span> Secure workspace <small>v1.0.0</small></div>
     </aside>
     <main class="main">
       <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button><div class="crumb">LXPHERE <span>/</span> <b id="crumbName">Intelligence</b></div><div class="top-right"><span class="prototype-pill" id="modePill"><i></i> AI ENGINE</span><button class="auth-button" id="authButton">Sign in</button></div></header>
@@ -33,11 +34,11 @@
           <div class="eyebrow"><span></span> YOUR INTELLIGENCE WORKSPACE</div>
           <h1>Think beyond.<br><em>Build what’s next.</em></h1>
           <p>One workspace to explore ideas, solve problems and turn ambitious goals into clear action.</p>
-          <div class="model-chip"><span class="spark">✳</span> NEXUS CORE <span class="chip-divider"></span> Local prototype</div>
+          <div class="model-chip"><span class="spark">✳</span> NEXUS CORE <span class="chip-divider"></span> Secure AI workspace</div>
         </div>
         <div class="chat-wrap">
           <div class="messages" id="messages" aria-live="polite">
-            <div class="assistant-message"><div class="message-avatar">✳</div><div><div class="message-name">NEXUS <span>• READY</span></div><div class="bubble">Welcome to LXPHERE NEXUS. I’m your workspace prototype. Tell me what you want to understand, plan or create — and we’ll break it into useful next steps.<br><br><small>Note: this demo runs locally in your browser. It is not yet connected to a live AI model.</small></div></div></div>
+            <div class="assistant-message"><div class="message-avatar">✳</div><div><div class="message-name">NEXUS <span>• READY</span></div><div class="bubble">Welcome to LXPHERE NEXUS. Sign in to start a conversation with your AI assistant. Your chats are saved locally in this browser, and are not synced between devices yet.</div></div></div>
           </div>
           <div class="suggestions" id="suggestions"><button data-prompt="Help me plan a new technology startup">↗ Plan a startup</button><button data-prompt="Explain artificial intelligence in simple words">✧ Explain a big idea</button><button data-prompt="Create a 7-day learning plan for coding">▤ Build a learning plan</button></div>
           <form class="composer" id="chatForm"><textarea id="prompt" rows="1" placeholder="Ask NEXUS anything..." aria-label="Message NEXUS"></textarea><div class="composer-bottom"><span>↵ Enter to send · Shift + Enter for new line</span><button class="send-button" type="submit" aria-label="Send message">↑</button></div></form>
