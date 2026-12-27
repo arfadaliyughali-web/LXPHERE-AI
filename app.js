@@ -1,10 +1,104 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.90.1";
+
+const supabase = createClient(
+  "https://yqvldfjrdcrlihzstjer.supabase.co",
+  "sb_publishable_0WOmwjQ0y5HuqniaWHsHow_QebN0f3P"
+);
+let currentSession = null;
+let authMode = "signin";
+let chatHistory = [];
+const authOverlay = document.querySelector("#authOverlay");
+function setAuthFeedback(message, error = false) {
+  const el = document.querySelector("#authFeedback");
+  if (el) { el.textContent = message; el.classList.toggle("error", error); }
+}
+function openAuth() {
+  authOverlay.classList.add("open");
+  authOverlay.setAttribute("aria-hidden", "false");
+  setAuthFeedback("");
+}
+function closeAuth() {
+  authOverlay.classList.remove("open");
+  authOverlay.setAttribute("aria-hidden", "true");
+}
+function setAuthMode(mode) {
+  authMode = mode;
+  document.querySelector("#authTitle").textContent = mode === "signin" ? "Welcome back" : "Create your account";
+  document.querySelector("#authDescription").textContent = mode === "signin" ? "Sign in to use the live NEXUS AI engine." : "Create an account to start using NEXUS.";
+  document.querySelector("#authSubmit").textContent = mode === "signin" ? "Sign in" : "Create account";
+  document.querySelector("#authPassword").autocomplete = mode === "signin" ? "current-password" : "new-password";
+  document.querySelector("#authSwitch").textContent = mode === "signin" ? "Create a new account" : "Already have an account? Sign in";
+  setAuthFeedback("");
+}
+function refreshAuthUI() {
+  const button = document.querySelector("#authButton");
+  const pill = document.querySelector("#modePill");
+  if (currentSession) {
+    button.textContent = "Sign out";
+    pill.innerHTML = "<i></i> LIVE AI";
+    pill.classList.add("live");
+  } else {
+    button.textContent = "Sign in";
+    pill.innerHTML = "<i></i> SIGN IN REQUIRED";
+    pill.classList.remove("live");
+  }
+}
+async function syncSession() {
+  const { data } = await supabase.auth.getSession();
+  currentSession = data.session;
+  refreshAuthUI();
+}
+document.querySelector("#authButton").addEventListener("click", async () => {
+  if (currentSession) {
+    await supabase.auth.signOut();
+    currentSession = null;
+    chatHistory = [];
+    refreshAuthUI();
+    addMessage("assistant", "You have signed out. Sign in again whenever you want to use NEXUS.");
+  } else openAuth();
+});
+document.querySelector("#authClose").addEventListener("click", closeAuth);
+authOverlay.addEventListener("click", e => { if (e.target === authOverlay) closeAuth(); });
+document.querySelector("#authSwitch").addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
+document.querySelector("#authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = document.querySelector("#authEmail").value.trim();
+  const password = document.querySelector("#authPassword").value;
+  const submit = document.querySelector("#authSubmit");
+  submit.disabled = true;
+  setAuthFeedback(authMode === "signin" ? "Signing in…" : "Creating your account…");
+  try {
+    const result = authMode === "signin"
+      ? await supabase.auth.signInWithPassword({ email, password })
+      : await supabase.auth.signUp({ email, password });
+    if (result.error) throw result.error;
+    if (authMode === "signup" && !result.data.session) {
+      setAuthFeedback("Account created. Check your email to confirm your address, then sign in.");
+    } else {
+      currentSession = result.data.session;
+      refreshAuthUI();
+      closeAuth();
+      addMessage("assistant", "You're signed in. NEXUS live AI is ready — what shall we work on?");
+    }
+  } catch (error) {
+    setAuthFeedback(error.message || "Authentication failed. Please try again.", true);
+  } finally {
+    submit.disabled = false;
+  }
+});
+supabase.auth.onAuthStateChange((_event, session) => {
+  currentSession = session;
+  refreshAuthUI();
+});
+await syncSession();
+
 const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];const store={get(k,f=[]){try{return JSON.parse(localStorage.getItem('nexus_'+k))??f}catch{return f}},set(k,v){localStorage.setItem('nexus_'+k,JSON.stringify(v))}};let tasks=store.get('tasks'),memories=store.get('memories');
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showView(name){$$('.view').forEach(v=>v.classList.remove('active'));$('#'+name+'View').classList.add('active');$$('.side-link').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('#crumbName').textContent=({chat:'Intelligence',tasks:'Task planner',memory:'My memory'})[name];$('#sidebar').classList.remove('open');if(name==='tasks')renderTasks();if(name==='memory')renderMemories()}
 $$('.side-link').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));$('#mobileMenu').onclick=()=>$('#sidebar').classList.toggle('open');$('#newChat').onclick=()=>{showView('chat');$('#messages').innerHTML='';addMessage('assistant','New conversation started. What would you like to work on?');$('#prompt').focus()};
 function addMessage(who,text){const row=document.createElement('div');row.className=who==='user'?'user-message':'assistant-message';row.innerHTML=(who==='assistant'?'<div class="message-avatar">✳</div>':'')+'<div>'+(who==='assistant'?'<div class="message-name">NEXUS <span>• DEMO</span></div>':'')+'<div class="bubble">'+escapeHTML(text).replace(/\n/g,'<br>')+'</div></div>'+(who==='user'?'<div class="message-avatar">LX</div>':'');$('#messages').append(row);row.scrollIntoView({behavior:'smooth',block:'end'})}
 function makePlan(prompt){const p=prompt.toLowerCase();let title='A practical starting plan';let steps=['Define the exact outcome you want.','Break the outcome into small, measurable milestones.','Choose the first action you can complete today.','Review progress and adjust the next step.'];if(/startup|business|company|app/.test(p)){title='Your startup launch plan';steps=['Write a one-sentence description of the problem you solve.','Identify the first 10 people who experience that problem.','Create a small prototype that demonstrates the core value.','Test it with real users and record their feedback.','Improve the product before investing heavily in growth.']}else if(/learn|study|coding|program/.test(p)){title='Your learning plan';steps=['Choose one clear skill and define your target level.','Study the core concepts for 30–45 minutes daily.','Build a tiny practical project using what you learned.','Explain the concept in your own words.','Review mistakes weekly and increase project difficulty.']}else if(/explain|artificial intelligence|ai/.test(p)){title='A simple explanation';steps=['Artificial intelligence is software designed to perform tasks that normally need human-like abilities.','It can recognise patterns, understand language, generate content and help make predictions.','AI systems learn patterns from data or follow rules and tools created by people.','AI can be useful, but it can also make mistakes, so important results need checking.']}return title+'\n\n'+steps.map((s,i)=>(i+1)+'. '+s).join('\n')+'\n\nThis is a local demonstration response. Connect a secure AI backend to enable real model reasoning.'}
-$('#chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#prompt').value.trim();if(!v)return;$('#suggestions').style.display='none';addMessage('user',v);$('#prompt').value='';setTimeout(()=>addMessage('assistant',makePlan(v)),280)});$$('[data-prompt]').forEach(b=>b.onclick=()=>{$('#prompt').value=b.dataset.prompt;$('#chatForm').requestSubmit()});$('#prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#chatForm').requestSubmit()}});
+$('#chatForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('#prompt').value.trim();if(!v)return;if(!currentSession){addMessage('assistant','Please sign in first to use the live NEXUS AI engine. Your conversation is not sent until you sign in.');openAuth();return;}$('#suggestions').style.display='none';addMessage('user',v);$('#prompt').value='';const send=$('.send-button');send.disabled=true;send.textContent='…';const waiting=document.createElement('div');waiting.className='assistant-message';waiting.innerHTML='<div class="message-avatar">✳</div><div><div class="message-name">NEXUS <span>• THINKING</span></div><div class="bubble">Thinking through your request…</div></div>';$('#messages').append(waiting);try{const {data,error}=await supabase.functions.invoke('nexus-chat',{body:{message:v,history:chatHistory}});if(error)throw error;if(data?.error)throw new Error(data.error);if(!data?.answer)throw new Error('NEXUS returned an empty response.');waiting.remove();addMessage('assistant',data.answer);chatHistory.push({role:'user',content:v},{role:'assistant',content:data.answer});chatHistory=chatHistory.slice(-10);}catch(error){waiting.remove();addMessage('assistant',error.message||'NEXUS could not respond. Please try again.');}finally{send.disabled=false;send.textContent='↑';}});$$('[data-prompt]').forEach(b=>b.onclick=()=>{$('#prompt').value=b.dataset.prompt;$('#chatForm').requestSubmit()});$('#prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#chatForm').requestSubmit()}});
 function renderTasks(){const el=$('#taskList');$('#taskCount').textContent=tasks.filter(t=>!t.done).length;el.innerHTML=tasks.length?tasks.map(t=>'<div class="task-item '+(t.done?'done':'')+'"><input type="checkbox" data-toggle="'+t.id+'" '+(t.done?'checked':'')+' aria-label="Complete task"><span>'+escapeHTML(t.text)+'</span><button class="delete" data-delete="'+t.id+'" aria-label="Delete task">×</button></div>').join(''):'<div class="empty-state">No tasks yet. Add one small step to get started.</div>';el.querySelectorAll('[data-toggle]').forEach(x=>x.onchange=()=>{tasks=tasks.map(t=>t.id==x.dataset.toggle?{...t,done:x.checked}:t);store.set('tasks',tasks);renderTasks()});el.querySelectorAll('[data-delete]').forEach(x=>x.onclick=()=>{tasks=tasks.filter(t=>t.id!=x.dataset.delete);store.set('tasks',tasks);renderTasks()})}
 $('#taskForm').onsubmit=e=>{e.preventDefault();const v=$('#taskInput').value.trim();if(!v)return;tasks.unshift({id:Date.now(),text:v,done:false});store.set('tasks',tasks);$('#taskInput').value='';renderTasks()};
 function renderMemories(){const el=$('#memoryList');el.innerHTML=memories.length?memories.map(m=>'<div class="memory-item"><span>⌘</span><span>'+escapeHTML(m.text)+'</span><button class="delete" data-memory-delete="'+m.id+'" aria-label="Delete memory">×</button></div>').join(''):'<div class="empty-state">Your local memory is empty. Save a useful note above.</div>';el.querySelectorAll('[data-memory-delete]').forEach(x=>x.onclick=()=>{memories=memories.filter(m=>m.id!=x.dataset.memoryDelete);store.set('memories',memories);renderMemories()})}
