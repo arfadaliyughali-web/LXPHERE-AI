@@ -35,7 +35,7 @@ function refreshAuthUI() {
   const pill = document.querySelector("#modePill");
   if (currentSession) {
     button.textContent = "Sign out";
-    pill.innerHTML = "<i></i> LIVE AI";
+    pill.innerHTML = "<i></i> AUTHENTICATED";
     pill.classList.add("live");
   } else {
     button.textContent = "Sign in";
@@ -78,7 +78,7 @@ document.querySelector("#authForm").addEventListener("submit", async e => {
       currentSession = result.data.session;
       refreshAuthUI();
       closeAuth();
-      addMessage("assistant", "You're signed in. NEXUS live AI is ready — what shall we work on?");
+      addMessage("assistant", "You're signed in. Send a message whenever you're ready. If the AI provider setup is incomplete, NEXUS will show a configuration notice.");
     }
   } catch (error) {
     setAuthFeedback(error.message || "Authentication failed. Please try again.", true);
