@@ -1,5 +1,7 @@
 /* NEXUS FOOTBALL — LXPHERE Technology */
 const $ = s => document.querySelector(s);
+const API_BASE = "https://yqvldfjrdcrlihzstjer.supabase.co/functions/v1/nexus-football-api";
+async function nexusGet(path){const r=await fetch(API_BASE+path);if(!r.ok)throw new Error("NEXUS API request failed: "+r.status);return r.json()}
 const leagues = [
  {name:"Premier League",country:"ENGLAND",short:"PL",symbol:"🏴",clubs:20,desc:"The English top flight"},
  {name:"La Liga",country:"SPAIN",short:"LL",symbol:"🇪🇸",clubs:20,desc:"Spanish first division"},
@@ -62,5 +64,47 @@ document.querySelectorAll("[data-admin-tab]").forEach(b=>b.onclick=()=>{document
 $("#publishStory").onclick=()=>{const title=$("#adminHeadline").value.trim(),summary=$("#adminSummary").value.trim();if(!title||!summary){$("#adminFeedback").textContent="Add both a headline and summary.";return}const data=JSON.parse(localStorage.getItem("nexus_custom_stories")||"[]");data.unshift({title,summary,category:"EDITORIAL",tag:"NEW STORY",tone:"green",icon:"✳"});localStorage.setItem("nexus_custom_stories",JSON.stringify(data));$("#adminHeadline").value="";$("#adminSummary").value="";$("#adminFeedback").textContent="Story published in this browser preview.";renderStories()};
 $("#saveProvider").onclick=()=>{localStorage.setItem("nexus_provider_status",$("#providerStatus").value);$("#providerFeedback").textContent="Preview setting saved. A backend connection is still required for real data."};
 $("#providerStatus").value=localStorage.getItem("nexus_provider_status")||"demo";
+
+async function connectNexusBackend(){
+ const notice=$("#dataNotice");
+ try{
+  const [health,matchData,compData,newsData,playerData]=await Promise.all([
+   nexusGet("/health"),nexusGet("/matches?limit=100"),nexusGet("/competitions?limit=100"),nexusGet("/news?limit=30"),nexusGet("/players?limit=100")
+  ]);
+  const teamData=await nexusGet("/teams?limit=250");
+  const teamMap=new Map(teamData.data.map(t=>[t.id,t]));
+  matches.splice(0,matches.length,...matchData.data.map(m=>{
+   const home=teamMap.get(m.home_team_id),away=teamMap.get(m.away_team_id);
+   const comp=compData.data.find(c=>c.id===m.competition_id);
+   const status=m.status==="finished"?"finished":m.status==="live"||m.status==="halftime"?"live":"upcoming";
+   return {league:comp?.name||"Football",time:m.status==="finished"?"FT":m.minute!=null?m.minute+"'":new Date(m.kickoff_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),home:home?.name||"Home team",away:away?.name||"Away team",hs:home?.short_name||home?.name?.slice(0,3).toUpperCase()||"HOM",as:away?.short_name||away?.name?.slice(0,3).toUpperCase()||"AWY",status,score:m.status==="scheduled"?null:(m.home_score+" — "+m.away_score),date:new Date(m.kickoff_at).toLocaleDateString(),id:m.id};
+  }));
+  renderMatches(document.querySelector("#matchFilters .selected")?.dataset.filter||"all");
+  leagues.splice(0,leagues.length,...compData.data.map(c=>({name:c.name,country:c.country||"GLOBAL",short:c.name.slice(0,3).toUpperCase(),symbol:"🏆",clubs:teamData.data.length,desc:c.season||"Competition"})));
+  renderLeagues();
+  const select=$("#tableLeague");
+  select.innerHTML=compData.data.map(c=>'<option value="'+c.id+'">'+c.name.replace(/[&<>"']/g,"")+'</option>').join("");
+  if(compData.data.length){
+   async function loadRealStandings(){
+    const sid=select.value;
+    const rows=await nexusGet("/standings?competition_id="+encodeURIComponent(sid)+"&limit=100");
+    $("#tableBody").innerHTML=rows.data.map((r,i)=>{const team=teamMap.get(r.team_id);return '<tr><td class="rank">'+String(r.position||i+1).padStart(2,"0")+'</td><td class="club-name">'+(team?.name||"Club")+'</td><td>'+r.played+'</td><td>'+r.won+'</td><td>'+r.drawn+'</td><td>'+r.lost+'</td><td class="gd">'+(r.goal_difference>0?"+":"")+r.goal_difference+'</td><td class="points">'+r.points+'</td></tr>'}).join("")||'<tr><td colspan="8">No standings have been published for this competition yet.</td></tr>';
+   }
+   select.onchange=()=>loadRealStandings().catch(console.error);
+   await loadRealStandings();
+  }else{$("#tableBody").innerHTML='<tr><td colspan="8">No competitions have been published yet.</td></tr>'}
+  const dynamicStories=newsData.data.map(n=>({category:n.category||"NEWS",title:n.title,summary:n.summary||"",tag:"NEXUS NEWS",tone:"green",icon:"✳"}));
+  $("#newsGrid").innerHTML=dynamicStories.length?dynamicStories.map((s,i)=>'<article class="news-card"><div class="news-art green"><span>✳</span><small>NX / '+String(i+1).padStart(2,"0")+'</small><b>'+s.category+'</b></div><div class="news-copy"><small>'+s.tag+' · NEXUS DESK</small><h3>'+s.title+'</h3><p>'+s.summary+'</p></div></article>').join(""):'<p class="empty-results">No published NEXUS stories yet. Check back soon.</p>';
+  players.splice(0,players.length,...playerData.data.map(p=>({name:p.name,role:(p.position||"PLAYER").toUpperCase(),country:(p.nationality||"").toUpperCase(),number:p.shirt_number||"",initials:p.name.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase(),color:"green"})));
+  renderPlayers();
+  if(notice)notice.textContent=health.live_data?"CONNECTED · Live data feed active.":"CONNECTED TO NEXUS API · Scores, clubs and news shown here are administrator-published, not independently verified live results.";
+ }catch(error){
+  matches.splice(0,matches.length);renderMatches();
+  $("#newsGrid").innerHTML='<p class="empty-results">NEXUS API is temporarily unavailable. Please try again later.</p>';
+  if(notice)notice.textContent="NEXUS API CONNECTION UNAVAILABLE · No demo scores are being presented as live results.";
+  console.error("NEXUS API:",error);
+ }
+}
+
 $("#year").textContent=new Date().getFullYear();$("#todayLabel").textContent="MATCHDAY · "+new Intl.DateTimeFormat("en",{weekday:"long",day:"numeric",month:"long"}).format(new Date()).toUpperCase();
-renderMatches();renderLeagues();renderTable();renderStories();renderTransfers();renderPlayers();
+renderMatches();renderLeagues();renderTable();renderStories();renderTransfers();renderPlayers();connectNexusBackend();
